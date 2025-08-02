@@ -1,0 +1,69 @@
+package com.mahesh.calculator;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class HotelTest {
+
+    @BeforeEach
+    void setup() {
+        // Reset the hotel object before each test
+        Hotel.hotel_ob = new holder();
+    }
+
+    @Test
+    void testRoomBookingLuxuryDoubleRoom() {
+        // Act
+        Hotel.hotel_ob.luxury_doublerrom[0] = new Doubleroom("Alice", "1234567890", "F", "Bob", "0987654321", "M");
+
+        // Assert
+        assertNotNull(Hotel.hotel_ob.luxury_doublerrom[0]);
+        assertEquals("Alice", Hotel.hotel_ob.luxury_doublerrom[0].name);
+        assertEquals("Bob", Hotel.hotel_ob.luxury_doublerrom[0].name2);
+    }
+
+    @Test
+    void testFoodOrderingAddsItemsCorrectly() {
+        // Arrange
+        Doubleroom room = new Doubleroom("Test", "999", "M", "Test2", "888", "F");
+        Hotel.hotel_ob.luxury_doublerrom[0] = room;
+
+        // Act
+        Food sandwich = new Food(1, 2); // Sandwich @ 50 * 2
+        room.food.add(sandwich);
+
+        // Assert
+        assertEquals(1, room.food.size());
+        assertEquals(100.0f, room.food.get(0).price);
+    }
+
+    @Test
+    void testRoomAvailabilityCalculation() {
+        // Act
+        Hotel.hotel_ob.luxury_singleerrom[0] = new Singleroom("Test", "123", "M");
+
+        int availableCount = 0;
+        for (Singleroom room : Hotel.hotel_ob.luxury_singleerrom) {
+            if (room == null) availableCount++;
+        }
+
+        // Assert
+        assertEquals(9, availableCount);
+    }
+
+    @Test
+    void testBillCalculationWithFood() {
+        // Arrange
+        Singleroom room = new Singleroom("Test", "123", "M");
+        Food pasta = new Food(2, 3); // Pasta @ 60 * 3 = 180
+        room.food.add(pasta);
+        Hotel.hotel_ob.luxury_singleerrom[0] = room;
+
+        // Act
+        float foodTotal = room.food.stream().map(f -> f.price).reduce(0f, Float::sum);
+
+        // Assert
+        assertEquals(180.0f, foodTotal);
+    }
+}
